@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deals of Local</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Intro splash screen only; existing website styling is unchanged. -->
+    <style id="intro-splash-styles">
+        #intro-splash {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 2147483647 !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #000;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 220ms ease;
+        }
+        /* Change only the splash backdrop behind the unchanged second image. */
+        #intro-splash.second-screen {
+            background-color: #ffffff !important;
+        }
+        #intro-splash.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #intro-splash img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            object-position: center;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+    </style>
+
+</head>
+<body>
+
+    <!-- Exact supplied splash sequence: HP Group for 2 seconds, then Deals of Local for 3 seconds. -->
+    <div id="intro-splash" aria-label="Deals of Local introduction" role="status">
+        <img id="intro-splash-image"
+             src="/assets/splash-hp-group.webp"
+             alt="HP Group logo"
+             fetchpriority="high">
+    </div>
+
+    <script id="intro-splash-timing">
+    (function () {
+        var splash = document.getElementById('intro-splash');
+        var splashImage = document.getElementById('intro-splash-image');
+        if (!splash || !splashImage) return;
+
+        // Preload the second supplied image while the first image is displayed.
+        var secondImage = new Image();
+        secondImage.src = '/assets/splash-deals-of-local.webp';
+
+        window.setTimeout(function () {
+            splash.classList.add('second-screen');
+            splash.style.setProperty('background-color', '#ffffff', 'important');
+            splashImage.src = '/assets/splash-deals-of-local.webp';
+            splashImage.alt = 'Deals of Local — Shop Local, Save More';
+        }, 2000);
+
+        window.setTimeout(function () {
+            splash.classList.add('is-hidden');
+        }, 4780);
+
+        window.setTimeout(function () {
+            if (splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 5000);
+    })();
+    </script>
+
+    <div class="app-container">
+
+        <!-- HOME SCREEN -->
+        <div id="home-screen" class="screen active">
+            <header class="google-home-header">
+                <div class="brand-title" id="home-brand-title">Deals of Local</div>
+                <div id="welcome-user-banner" class="welcome-banner" style="display:none;">
+                    Welcome <span id="welcome-username-text">User</span>!
+                </div>
+            </header>
+
+            <div class="slogan-section">
+                <p>Discover the best local gems right in your town.</p>
+                <p>Shops are sorted by highest customer ratings!</p>
+            </div>
+
+            <section class="category-boxes-section">
+                <div class="category-box active" data-category="all" onclick="filterShopsByCategory('all', this)">
+                    <span>All Categories</span>
+                </div>
+                <div class="category-box" data-category="fashion_lifestyle" onclick="filterShopsByCategory('fashion_lifestyle', this)">
+                    <span>👗 Fashion & Lifestyle</span>
+                </div>
+                <div class="category-box" data-category="electronics_technology" onclick="filterShopsByCategory('electronics_technology', this)">
+                    <span>📱 Electronics & Technology</span>
+                </div>
+                <div class="category-box" data-category="food_beverages" onclick="filterShopsByCategory('food_beverages', this)">
+                    <span>🍽️ Food & Beverages</span>
+                </div>
+                <div class="category-box" data-category="beauty_personal_care" onclick="filterShopsByCategory('beauty_personal_care', this)">
+                    <span>💄 Beauty & Personal Care</span>
+                </div>
+                <div class="category-box" data-category="home_living" onclick="filterShopsByCategory('home_living', this)">
+                    <span>🏡 Home & Living</span>
+                </div>
+                <div class="category-box" data-category="automotive_accessories" onclick="filterShopsByCategory('automotive_accessories', this)">
+                    <span>🚗 Automotive & Accessories</span>
+                </div>
+                <div class="category-box" data-category="books_gifts_others" onclick="filterShopsByCategory('books_gifts_others', this)">
+                    <span>📚 Books, Gifts & Others</span>
+                </div>
+                <div class="category-box" data-category="other" onclick="filterShopsByCategory('other', this)">
+                    <span>🧩 Other</span>
+                </div>
+            </section>
+
+            <div class="shop-feed" id="home-shop-feed"></div>
+        </div>
+
+        <!-- DEDICATED SEARCH SCREEN -->
+        <div id="search-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="title-search-screen" class="typed-header-title">Explore & Search</h2>
+            </div>
+            
+            <div style="padding: 16px 16px 0 16px;">
+                <div class="google-search-wrapper">
+                    <input type="text" id="main-search-bar" class="google-search-bar" placeholder="Search local shops, offers, or categories..." oninput="filterShopsBySearchQuery(this.value)">
+                </div>
+            </div>
+
+            <div class="shop-feed" id="search-shop-feed"></div>
+        </div>
+
+        <!-- ACCOUNT TYPE POP-UP -->
+        <div id="account-type-screen" class="screen account-type-overlay" role="dialog" aria-modal="true" aria-labelledby="account-type-title">
+            <div class="auth-wrapper account-type-popup">
+                <div class="auth-box">
+                    <h2 class="brand-title" id="account-type-title">Welcome to Deals of Local</h2>
+                    <p class="auth-subtitle">Are you joining as a customer or a shop owner?</p>
+                    <button type="button" class="checkout-btn" style="width:100%;margin:12px 0;" onclick="chooseAccountType('customer')">🛍️ I am a Customer</button>
+                    <button type="button" class="checkout-btn" style="width:100%;" onclick="chooseAccountType('owner')">🏪 I am a Shop Owner</button>
+                    <button type="button" class="cart-btn" style="width:100%;margin-top:12px;" onclick="navigateTo('home-screen')">Continue as Guest</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGIN OR SIGN-UP CHOICE -->
+        <div id="auth-choice-screen" class="screen">
+            <div class="auth-wrapper" style="margin:auto;padding:24px 0;">
+                <div class="auth-box">
+                    <h2 class="brand-title">Continue to Deals of Local</h2>
+                    <p id="auth-choice-role-label" class="auth-subtitle">Customer account</p>
+                    <button type="button" class="checkout-btn" style="width:100%;margin:10px 0;" onclick="openEmailLogin()">Log In</button>
+                    <button type="button" class="cart-btn" style="width:100%;" onclick="openExistingSignup()">Sign Up</button>
+                    <button type="button" class="cart-btn" style="width:100%;margin-top:12px;" onclick="navigateTo('account-type-screen')">Change account type</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMAIL / GOOGLE LOGIN -->
+        <div id="login-screen" class="screen">
+            <div class="auth-wrapper" style="margin:auto;padding:24px 0;">
+                <div class="auth-box">
+                    <h2 class="brand-title">Log In</h2>
+                    <p id="login-role-label" class="auth-subtitle">Customer account</p>
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" class="google-search-bar" placeholder="Enter your registered email" autocomplete="email">
+                    </div>
+                    <button type="button" class="checkout-btn" id="login-email-btn" style="width:100%;" onclick="startEmailLogin()">Send Login OTP</button>
+                    <div style="text-align:center;margin:14px 0;color:#64748b;">OR</div>
+                    <button type="button" class="cart-btn" id="google-login-btn" style="width:100%;" onclick="loginWithGoogle()">Continue with Google</button>
+                    <button type="button" class="cart-btn" style="width:100%;margin-top:12px;" onclick="navigateTo('auth-choice-screen')">Back</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIRECT SIGNUP / ROLE SELECTION SCREEN -->
+        <div id="role-screen" class="screen">
+            <div class="auth-wrapper" style="margin: auto; padding: 16px 0;">
+                <h1 class="brand-title">Deals of Local</h1>
+                <p class="auth-subtitle">Join us to unlock exclusive deals or grow your business.</p>
+                
+                <div class="auth-box">
+                    <h3>1. Choose Account Type</h3>
+                    <div class="category-boxes-section auth-roles">
+                        <div class="category-box active" data-role="customer" onclick="selectRole('customer', this)">
+                            <span>🛍️ Customer</span>
+                        </div>
+                        <div class="category-box" data-role="owner" onclick="selectRole('owner', this)">
+                            <span>🏪 Shop Owner</span>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 10px;">2. Your Profile Details</h3>
+                    <div class="form-group">
+                        <label for="signup-name">Full Name *</label>
+                        <input type="text" id="signup-name" class="google-search-bar" placeholder="Enter your full name" autocomplete="name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-email">Email Address *</label>
+                        <input type="email" id="signup-email" class="google-search-bar" placeholder="Enter your email address" autocomplete="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-location">City / Area (Optional)</label>
+                        <input type="text" id="signup-location" class="google-search-bar" placeholder="e.g. Nashik, College Road" autocomplete="address-level2">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-avatar-file">Profile Photo (Optional — auto-created from initials if skipped)</label>
+                        <input type="file" id="signup-avatar-file" class="google-search-bar" accept="image/*" style="background:#fff; padding: 9px 14px;">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-referral-code">Referral Code (Optional)</label>
+                        <input type="text" id="signup-referral-code" class="google-search-bar" placeholder="Enter a customer or shop-owner referral code" autocomplete="off">
+                    </div>
+
+
+                    <div class="auth-btn-row" style="margin-top: 16px;">
+                        <button type="button" class="cart-btn" onclick="skipSignup()">Skip for Now</button>
+                        <button type="button" id="direct-signin-btn" class="checkout-btn" onclick="submitDirectSignIn()">Continue</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DEDICATED EMAIL VERIFICATION SCREEN -->
+        <div id="email-verification-screen" class="screen">
+            <div class="auth-wrapper" style="margin:auto;padding:24px 0;">
+                <div class="auth-box">
+                    <h2 class="brand-title">Verify Your Email</h2>
+                    <p style="margin:12px 0;color:#475569;">Enter the 6-digit code sent to your email address to finish creating your Deals of Local account.</p>
+                    <div id="email-verification-panel" class="form-group" style="margin-top:18px;">
+                        <label for="signup-email-otp">6-digit verification code</label>
+                        <p id="email-verification-message" style="font-size:13px;color:#475569;margin:8px 0;">Your code is valid for 2 minutes.</p>
+                        <input type="text" id="signup-email-otp" class="google-search-bar" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit code">
+                        <button type="button" id="verify-email-btn" class="checkout-btn" style="width:100%;margin-top:12px;" onclick="verifySignupEmailCode()">Verify Email & Continue</button>
+                        <button type="button" id="resend-email-btn" class="cart-btn" style="width:100%;margin-top:10px;" onclick="resendSignupEmailCode()">Resend Code</button>
+                        <button type="button" class="cart-btn" style="width:100%;margin-top:10px;" onclick="navigateTo('role-screen')">Back to Sign Up</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHOP OWNER SUBSCRIPTION SCREEN (OFFER 1 & OFFER 2) -->
+        <div id="subscription-plan-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 class="typed-header-title">Choose Subscription Plan</h2>
+            </div>
+            <div class="plan-container">
+                <div class="plan-header-text">
+                    <h3>Unlock Your Digital Shop Card</h3>
+                    <p>First, enter an optional referral code below, then choose your preferred plan.</p>
+                </div>
+
+                <!-- REFERRAL CODE BOX (Voluntary) -->
+                <div class="auth-box" style="margin-bottom: 12px; padding: 14px;">
+                    <label style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px; display: block;">Have a Referral Code? (Optional)</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="subscription-referral-input" class="google-search-bar" placeholder="Enter referral code">
+                        <button type="button" class="cart-btn" style="flex:0 0 auto; padding: 0 16px;" onclick="applySubscriptionReferral()">Apply</button>
+                    </div>
+                    <p id="subscription-referral-status" style="font-size:12px; font-weight:700; margin-top:6px; display:none;"></p>
+                </div>
+
+                <!-- OFFER 1 CARD -->
+                <div class="plan-card">
+                    <div class="plan-badge">Offer 1: Direct Subscription</div>
+                    <div class="plan-price" id="offer1-price-display">₹1,549<span>/month</span></div>
+                    <ul class="plan-features">
+                        <li>✓ Instant Card Activation</li>
+                        <li>✓ Full Storefront & Unlimited Products</li>
+                        <li>✓ Direct Customer Chat & Leads</li>
+                        <li id="offer1-desc-note">Pay ₹1,549/mo (or ₹1,049/mo with valid referral code)</li>
+                    </ul>
+                    <button class="checkout-btn" onclick="selectOffer1Payment()">Select Offer 1</button>
+                </div>
+
+                <!-- OFFER 2 CARD -->
+                <div class="plan-card" style="margin-top: 12px;">
+                    <div class="plan-badge promo">Offer 2: Invite & Unlock ₹49/mo</div>
+                    <div class="plan-price">₹49<span>/month</span></div>
+                    <p id="offer2-requirement-text" style="font-size: 13px; color: #475569; margin-bottom: 10px;">
+                        Pay ₹49/month immediately. Until invite eligibility is completed: 1 video, 1 offer post and 3 products. Full limits unlock after 5 Shop Owners + 10 Customers (or 3 + 7 with a valid owner referral code).
+                    </p>
+
+                    <button class="checkout-btn" id="select-offer2-btn" onclick="activateOffer2Enrollment()">Select Offer 2 & Get My Referral Code</button>
+
+                    <div id="offer2-progress-box" style="display: none; margin-top: 14px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                        <div style="background: #f0fdf4; border: 1px dashed #10b981; padding: 10px; border-radius: 10px; margin-bottom: 12px; text-align: center;">
+                            <span style="font-size: 11px; color: #047857; font-weight: 700; display: block;">Your Unique Referral Code to Share:</span>
+                            <strong id="owner-unique-code-display" style="font-size: 18px; color: #065f46; letter-spacing: 1px;">Loading…</strong>
+                            <button type="button" class="cart-btn" style="margin-top:8px; padding:8px 14px;" onclick="copyOwnerReferralCode()">Copy Referral Code</button>
+                        </div>
+
+                        <div class="invite-progress-row"><span>Shop Owners Invited</span><strong id="invite-shop-count">0 / 5</strong></div>
+                        <div class="invite-progress-row"><span>Customers Invited</span><strong id="invite-customer-count">0 / 10</strong></div>
+
+                        <p id="offer2-lock-note" style="font-size: 12px; color: #dc2626; font-weight: 600; margin-top: 10px;">
+                            🔒 Shop Card creation is locked until you complete the invite target and pay ₹49/month.
+                        </p>
+
+                        <button class="checkout-btn" id="offer2-pay-btn" style="margin-top: 10px;" onclick="selectOffer2Payment()" disabled>
+                            Pay ₹49/month
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE CREATION SCREEN FOR SHOP OWNERS -->
+        <div id="profile-creation-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 class="typed-header-title">Profile Creation</h2>
+            </div>
+            <div class="auth-wrapper" style="margin: auto; padding: 20px; max-width: 100%;">
+                <div class="auth-box">
+                    <h3 id="profile-creation-title">Create Your Shop Card</h3>
+                    <div id="active-plan-pill" class="active-plan-pill">Subscription Active ✅ Card Live</div>
+                    <div class="owner-google-profile" style="display:flex;align-items:center;gap:12px;padding:12px;margin:12px 0 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+                        <img id="owner-google-avatar-preview" src="" alt="Account profile picture" style="display:none;width:58px;height:58px;object-fit:cover;border-radius:50%;border:2px solid #cbd5e1;">
+                        <div style="min-width:0;">
+                            <strong id="owner-google-name-preview" style="display:block;color:#0f172a;">Shop Owner</strong>
+                            <span id="owner-google-email-preview" style="display:block;font-size:12px;color:#64748b;overflow-wrap:anywhere;"></span>
+                            <span style="display:block;font-size:11px;color:#0284c7;margin-top:3px;">Verified account profile</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Shop Name</label>
+                        <input type="text" id="create-shop-name" class="google-search-bar" placeholder="Shop Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Tagline / Description</label>
+                        <input type="text" id="create-shop-tagline" class="google-search-bar" placeholder="Tagline / Description">
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" id="create-shop-address" class="google-search-bar" placeholder="Address">
+                    </div>
+                    <div class="form-group">
+                        <label>Opening & Closing Time</label>
+                        <div class="time-picker-row">
+                            <select id="shop-open-hour" class="google-search-bar" style="background:#fff;"></select>
+                            <span>to</span>
+                            <select id="shop-close-hour" class="google-search-bar" style="background:#fff;"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="tel" id="create-shop-phone" class="google-search-bar" placeholder="Contact Number" maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Business Category</label>
+                        <select id="create-shop-category" class="google-search-bar" style="background: #fff;">
+                            <option value="fashion_lifestyle">👗 Fashion & Lifestyle</option>
+                            <option value="electronics_technology">📱 Electronics & Technology</option>
+                            <option value="food_beverages">🍽️ Food & Beverages</option>
+                            <option value="beauty_personal_care">💄 Beauty & Personal Care</option>
+                            <option value="home_living">🏡 Home & Living</option>
+                            <option value="automotive_accessories">🚗 Automotive & Accessories</option>
+                            <option value="books_gifts_others">📚 Books, Gifts & Others</option>
+                            <option value="other">🧩 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Home Delivery Options</label>
+                        <select id="create-shop-delivery" class="google-search-bar" style="background: #fff;">
+                            <option value="true">🚚 Available</option>
+                            <option value="false">❌ Unavailable</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Shop Image File (Optional)</label>
+                        <input type="file" id="create-shop-image-file" class="google-search-bar" accept="image/*" style="background: #fff;">
+                    </div>
+                    <button class="checkout-btn" onclick="submitShopCreation()">Save Shop Card</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADD PRODUCT DETAILS SCREEN -->
+        <div id="add-product-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="title-product-detail-add" class="typed-header-title">Add Product Details</h2>
+            </div>
+            <div class="auth-wrapper add-product-scroll-fix">
+                <div class="auth-box">
+                    <h3>New Product Setup</h3>
+                    <div class="form-group">
+                        <label>Product Title</label>
+                        <input type="text" id="new-prod-title" class="google-search-bar" placeholder="Product Title">
+                    </div>
+                    <div class="form-group">
+                        <label>Current Price (₹)</label>
+                        <input type="text" id="new-prod-price" class="google-search-bar" placeholder="Current Price">
+                    </div>
+                    <div class="form-group">
+                        <label>Original Price (₹)</label>
+                        <input type="text" id="new-prod-orig-price" class="google-search-bar" placeholder="Original Price">
+                    </div>
+                    <div class="form-group">
+                        <label>Discount</label>
+                        <input type="text" id="new-prod-discount" class="google-search-bar" placeholder="Discount">
+                    </div>
+                    <div class="form-group">
+                        <label>Slideshow Images (Max 4)</label>
+                        <input type="file" id="new-prod-slideshow-1" class="google-search-bar" accept="image/*" style="background:#fff; margin-bottom:6px;">
+                        <input type="file" id="new-prod-slideshow-2" class="google-search-bar" accept="image/*" style="background:#fff; margin-bottom:6px;">
+                        <input type="file" id="new-prod-slideshow-3" class="google-search-bar" accept="image/*" style="background:#fff; margin-bottom:6px;">
+                        <input type="file" id="new-prod-slideshow-4" class="google-search-bar" accept="image/*" style="background:#fff;">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="new-prod-desc" class="google-search-bar" placeholder="Description" style="height: 80px; resize: none;"></textarea>
+                    </div>
+                    <button class="checkout-btn" onclick="saveNewProduct()">Save Product</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAVED SCREEN -->
+        <div id="saved-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="title-saved-screen" class="typed-header-title">Saved Deals</h2>
+            </div>
+            <div id="saved-feed" class="placeholder-content">
+                <div class="empty-state">
+                    <h3>Your Bookmarked Shops</h3>
+                    <p>Tap the save icon on any shop card to view it here.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- USER PROFILE SCREEN -->
+        <div id="user-profile-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="title-user-profile-screen" class="typed-header-title">My Profile</h2>
+            </div>
+            <input type="file" id="profile-avatar-upload" accept="image/*" style="display:none;" onchange="handleProfileAvatarChange(this)">
+            <div id="profile-container-content" class="profile-container"></div>
+        </div>
+
+        <!-- POLICY VIEWER SCREEN -->
+        <div id="policy-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="policy-screen-title" class="typed-header-title">Policy</h2>
+            </div>
+            <div style="padding: 20px; padding-bottom: 80px;">
+                <div class="auth-box" style="max-width: 100%; line-height: 1.6; font-size: 13px; color: #334155;">
+                    <div id="policy-screen-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- UNIFIED MESSAGES INBOX SCREEN -->
+        <div id="messages-inbox-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="title-messages-inbox" class="typed-header-title">Messages</h2>
+            </div>
+            <div id="inbox-threads-list" style="padding: 16px;"></div>
+        </div>
+
+        <!-- MY CART SCREEN -->
+        <div id="cart-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="title-cart-screen" class="typed-header-title">My Cart</h2>
+            </div>
+            <div id="cart-items-container" class="cart-container"></div>
+            <div id="cart-summary" class="cart-summary">
+                <div class="summary-row" style="margin-bottom: 0;">
+                    <span>Total Amount:</span>
+                    <strong id="cart-total-price">₹0</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHOP SCREEN -->
+        <div id="shop-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="shop-title-header" class="typed-header-title">store_profile</h2>
+            </div>
+
+            <div class="profile-header">
+                <img id="shop-avatar-img" src="" alt="Avatar" class="profile-avatar" onclick="openFullLogoModal(this.src)" style="cursor: pointer;" title="Tap to view full logo">
+            </div>
+
+            <div class="profile-bio">
+                <h3 id="shop-bio-title">Store Name</h3>
+                <p id="shop-bio-tagline">Tagline</p>
+                <p id="shop-bio-loc">📍 Location</p>
+                <div id="shop-delivery-status" class="delivery-badge-line">🚚 Delivery Status</div>
+                <div id="shop-rating-container" class="shop-rating-section"></div>
+            </div>
+
+            <div class="profile-actions" id="shop-action-buttons-container">
+                <button class="btn" id="shop-main-action-btn" onclick="openChatScreen()">Message</button>
+            </div>
+
+            <input type="file" id="hidden-video-input" accept="video/mp4" style="display:none;" onchange="handleVideoUpload(this)">
+            <input type="file" id="hidden-offer-input" accept="image/*" style="display:none;" onchange="handleOfferUpload(this)">
+
+            <div class="instagram-tabs">
+                <div class="tab-item active" onclick="switchTab(event, 'tab-reels')">Videos</div>
+                <div class="tab-item" onclick="switchTab(event, 'tab-offers')">Offers</div>
+                <div class="tab-item" onclick="switchTab(event, 'tab-products')">Products</div>
+            </div>
+
+            <div id="tab-reels" class="tab-content active"></div>
+            <div id="tab-offers" class="tab-content"></div>
+            <div id="tab-products" class="tab-content products-tab-list"></div>
+        </div>
+
+        <!-- OWNER CHAT THREAD VIEW -->
+        <div id="owner-chat-detail-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="owner-chat-thread-title" class="typed-header-title">Customer Chat</h2>
+            </div>
+            <div class="chat-messages-container" id="owner-chat-thread-messages"></div>
+            <div class="chat-input-bar">
+                <input type="text" id="owner-chat-reply-field" class="google-search-bar" placeholder="Reply to customer...">
+                <button class="checkout-btn" style="width: auto; padding: 10px 18px;" onclick="sendOwnerReply()">Send</button>
+            </div>
+        </div>
+
+        <!-- IN-APP CHAT SCREEN FOR CUSTOMER -->
+        <div id="chat-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="chat-title-header" class="typed-header-title">Store Chat</h2>
+            </div>
+            <div class="chat-messages-container" id="chat-messages-list"></div>
+            <div class="chat-input-bar">
+                <input type="text" id="chat-input-field" class="google-search-bar" placeholder="Type a message...">
+                <button class="checkout-btn" style="width: auto; padding: 10px 18px;" onclick="sendChatMessage()">Send</button>
+            </div>
+        </div>
+
+        <!-- PRODUCT DETAIL SCREEN -->
+        <div id="product-detail-screen" class="screen">
+            <div class="gradient-nav-header">
+                <button class="back-arrow-btn" onclick="goBack()" title="Go Back">
+                    <svg viewBox="0 0 24 24" class="curved-back-icon"><path d="M19 12c0 3.31-2.69 6-6 6-2.52 0-4.66-1.55-5.55-3.75l1.83-.61C9.9 15.11 11.31 16.2 13 16.2c2.32 0 4.2-1.88 4.2-4.2s-1.88-4.2-4.2-4.2c-1.32 0-2.49.61-3.26 1.56L12 11.5H5V4.5l2.4 2.4C8.63 5.48 10.68 4.6 13 4.6c4.09 0 7.4 3.31 7.4 7.4z"/></svg>
+                </button>
+                <h2 id="title-product-detail" class="typed-header-title">Product Details</h2>
+            </div>
+            <div class="product-detail-body">
+                <div class="ecommerce-gallery-container">
+                    <div class="ecommerce-thumbs-column" id="pd-thumbs-list"></div>
+                    <div class="ecommerce-main-preview">
+                        <img id="pd-main-img" src="" alt="Product Preview">
+                    </div>
+                </div>
+                <div class="pd-details-container">
+                    <h2 id="pd-title">Product Title</h2>
+                    <div class="price-row large">
+                        <span id="pd-current-price" class="current-price">₹0</span>
+                        <span id="pd-original-price" class="original-price">₹0</span>
+                    </div>
+                    <span id="pd-discount" class="discount">0% off</span>
+                    <p class="tax-note">Inclusive of all taxes</p>
+                    <hr class="divider">
+                    <h3>Description</h3>
+                    <p id="pd-desc" class="pd-description-text">Product description goes here.</p>
+                </div>
+            </div>
+            <div id="pd-bottom-actions" class="pd-bottom-actions" style="display:none;"></div>
+        </div>
+
+        <!-- MODALS -->
+        <div id="full-post-modal" class="full-post-modal">
+            <button class="close-post-btn" onclick="closeFullPost()">×</button>
+            <img id="full-post-img" src="" alt="Full Post">
+        </div>
+
+        <div id="full-video-modal" class="full-post-modal">
+            <button class="close-post-btn" onclick="closeFullVideoPost()">×</button>
+            <video id="full-modal-video" src="" controls autoplay loop></video>
+        </div>
+
+        <div id="full-logo-modal" class="full-post-modal">
+            <button class="close-post-btn" onclick="closeFullLogoModal()">×</button>
+            <div class="zoom-container">
+                <img id="full-modal-logo" src="" alt="Full Logo" class="zoomable-image">
+            </div>
+        </div>
+
+        <div id="custom-notification-box" class="custom-notification">
+            <div class="notif-content" id="custom-notif-text">Notification message here</div>
+            <button class="notif-close-btn" onclick="closeCustomNotification()">OK</button>
+        </div>
+
+        <div id="rating-confirm-modal" class="custom-notification">
+            <div class="notif-content" id="rating-confirm-text">Are you sure you want to rate this shop?</div>
+            <div style="display: flex; gap: 10px;">
+                <button class="notif-close-btn" style="background: #94a3b8;" onclick="closeRatingConfirmModal()">Cancel</button>
+                <button class="notif-close-btn" onclick="confirmRatingAction()">Confirm</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION BAR -->
+        <nav class="bottom-nav" id="main-bottom-nav">
+            <button class="nav-item active" onclick="openHomeTab(this)">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Home
+            </button>
+            <button class="nav-item" onclick="handleExploreClick(this)">
+                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                Explore
+            </button>
+            <button class="nav-item" onclick="navigateTo('saved-screen', this); renderSavedItems();">
+                <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+                Saved
+            </button>
+            <button class="nav-item" onclick="openProfileTab(this)">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+                Profile
+            </button>
+        </nav>
+
+        <div id="toast" class="toast">Press back again to exit</div>
+
+    </div>
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="script.js?v=launch-stability-20261206-1"></script>
+
+
+
+</body>
+</html>

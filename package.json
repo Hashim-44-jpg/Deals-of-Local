@@ -1,0 +1,21 @@
+{
+  "name": "deals-of-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deals of Local Version 1.0 \u2014 local marketplace and admin console",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "razorpay": "^2.9.5",
+    "nodemailer": "^6.9.16"
+  }
+}
